@@ -2,10 +2,9 @@ function Sidebar({ navGroups, activeTab, onTabChange }) {
   return (
     <aside className="sidebar d-flex flex-column">
       <div className="brand d-flex align-items-center">
-        <div className="brand__mark">M</div>
+        <div className="brand__mark">TV</div>
         <div>
-          <p className="eyebrow mb-1">Operations</p>
-          <h1 className="h3 mb-0">Monitoring</h1>
+          <h1 className="h3 mb-0">TruVideo</h1>
         </div>
       </div>
 

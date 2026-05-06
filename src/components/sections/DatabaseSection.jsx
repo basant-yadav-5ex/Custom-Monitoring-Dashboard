@@ -1,8 +1,19 @@
-import StatusPill from '../ui/StatusPill';
-import { useState } from "react";
+import { useState } from 'react'
+import StatusPill from '../ui/StatusPill'
 
 function DatabaseSection({ databases }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('')
+  const normalizedSearch = searchTerm.trim().toLowerCase()
+
+  const filteredDatabases = databases.filter((database) => {
+    if (!normalizedSearch) {
+      return true
+    }
+
+    return [database.name, database.engine, database.className].some((value) =>
+      value.toLowerCase().includes(normalizedSearch),
+    )
+  })
 
   return (
     <section className="section d-flex flex-column">
@@ -21,13 +32,14 @@ function DatabaseSection({ databases }) {
       <div className="panel table-panel card border-0">
         <div className="card-body">
           <div className="table-toolbar d-flex flex-column flex-lg-row gap-3">
-            <input 
-              className="search-input form-control" 
-              type="text" 
-              value={searchTerm} 
-              onChange={(e) => setSearchTerm(e.target.value)} 
-              placeholder="Search DB name..." 
-              />
+            <input
+              className="search-input form-control"
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search DB name..."
+              aria-label="Search databases"
+            />
             <button type="button" className="ghost-button ghost-button--compact btn">
               Amazon RDS
             </button>
@@ -48,7 +60,7 @@ function DatabaseSection({ databases }) {
                 </tr>
               </thead>
               <tbody>
-                {databases.map((database) => (
+                {filteredDatabases.map((database) => (
                   <tr key={database.name}>
                     <td>
                       <strong>{database.name}</strong>
@@ -75,6 +87,13 @@ function DatabaseSection({ databases }) {
                     </td>
                   </tr>
                 ))}
+                {filteredDatabases.length === 0 && (
+                  <tr>
+                    <td colSpan="9" className="table-empty">
+                      No databases match your search.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

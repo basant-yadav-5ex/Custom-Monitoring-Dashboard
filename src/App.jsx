@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import DashboardHeader from './components/layout/DashboardHeader'
 import Sidebar from './components/layout/Sidebar'
@@ -92,9 +92,35 @@ const tabComponents = {
   ),
 }
 
+const THEME_STORAGE_KEY = 'monitoring-dashboard-theme'
+
+function getPreferredTheme() {
+  if (typeof window === 'undefined') {
+    return 'dark'
+  }
+
+  const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    return savedTheme
+  }
+
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
+  const [theme, setTheme] = useState(getPreferredTheme)
   const headerContent = tabMeta[activeTab] ?? tabMeta.dashboard
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+  }, [theme])
+
+  function handleThemeToggle() {
+    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'))
+  }
 
   return (
     <div className="shell container-fluid px-0">
@@ -105,6 +131,8 @@ function App() {
           eyebrow={headerContent.eyebrow}
           title={headerContent.title}
           description={headerContent.description}
+          theme={theme}
+          onThemeToggle={handleThemeToggle}
         />
 
         {tabComponents[activeTab]}

@@ -1,9 +1,20 @@
 import MiniBars from '../ui/MiniBars'
 import StatusPill from '../ui/StatusPill'
-import { useState } from "react";
+import { useState } from 'react'
 
 function ServicesSection({ services }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('')
+  const normalizedSearch = searchTerm.trim().toLowerCase()
+
+  const filteredServices = services.filter((service) => {
+    if (!normalizedSearch) {
+      return true
+    }
+
+    return [service.name, service.cluster, service.status].some((value) =>
+      value.toLowerCase().includes(normalizedSearch),
+    )
+  })
 
   return (
     <section className="section d-flex flex-column">
@@ -18,7 +29,14 @@ function ServicesSection({ services }) {
       <div className="panel table-panel card border-0">
         <div className="card-body">
           <div className="table-toolbar d-flex flex-column flex-lg-row gap-3">
-            <input className="search-input form-control" type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search cluster or service..." />
+            <input
+              className="search-input form-control"
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search cluster or service..."
+              aria-label="Search services"
+            />
             <button type="button" className="ghost-button ghost-button--compact btn">
               All clusters
             </button>
@@ -37,7 +55,7 @@ function ServicesSection({ services }) {
                 </tr>
               </thead>
               <tbody>
-                {services.map((service) => (
+                {filteredServices.map((service) => (
                   <tr key={service.name}>
                     <td>
                       <StatusPill tone={service.status === 'critical' ? 'critical' : 'healthy'}>
@@ -57,6 +75,13 @@ function ServicesSection({ services }) {
                     </td>
                   </tr>
                 ))}
+                {filteredServices.length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="table-empty">
+                      No services match your search.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
